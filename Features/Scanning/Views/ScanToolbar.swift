@@ -110,7 +110,7 @@ struct ScanToolbar: View {
                 .pickerStyle(.segmented)
                 .frame(width: 100)
                 .controlSize(.regular)
-                .disabled(viewModel.isScanning)
+                .disabled(viewModel.isScanning || viewModel.isSwitchingMode)
                 
                 if viewModel.isScanning {
                     Button(action: {
@@ -133,6 +133,7 @@ struct ScanToolbar: View {
                     .buttonStyle(.borderedProminent)
                     .tint(.blue)
                     .controlSize(.regular)
+                    .disabled(viewModel.isSwitchingMode)
                 }
             }
             .fixedSize(horizontal: true, vertical: true)

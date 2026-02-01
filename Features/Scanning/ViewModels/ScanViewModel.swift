@@ -14,7 +14,17 @@ class ScanViewModel: ObservableObject {
     @Published var sortOrder: SortOrder = .date
     @Published var maxDate: Date? = nil
     @Published var showFDAPrompt = false
-    @Published var isFullDiskScanEnabled = false
+    @Published var isFullDiskScanEnabled = false {
+        didSet {
+            // Disable scanning for 0.5s after mode switch to avoid UI race conditions
+            isSwitchingMode = true
+            Task {
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                isSwitchingMode = false
+            }
+        }
+    }
+    @Published var isSwitchingMode = false
     
     enum SortOrder {
         case size, path, type, date
@@ -93,7 +103,7 @@ class ScanViewModel: ObservableObject {
     }
 
     func startScan(paths: [URL]) async {
-        if isScanning { return }
+        if isScanning || isSwitchingMode { return }
         guard PermissionManager.shared.hasFullDiskAccess else {
             showFDAPrompt = true
             return

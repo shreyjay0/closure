@@ -53,44 +53,72 @@ struct ScanResultsView: View {
                 )
             }
         }
-        .overlay {
+        .overlay(alignment: .bottom) {
             if viewModel.isScanning || viewModel.isDeleting {
-                ZStack {
-                    Color.black.opacity(0.1)
-                        .ignoresSafeArea()
-                    
-                    VStack(spacing: 20) {
-                        if viewModel.isDeleting {
-                            VStack(spacing: 12) {
-                                ProgressView(value: viewModel.scanProgress)
-                                    .progressViewStyle(.linear)
-                                    .frame(width: 240)
-                                    .tint(.blue)
-                                
-                                Text(viewModel.statusMessage)
-                                    .font(.system(.subheadline, design: .rounded))
+                HStack(spacing: 16) {
+                    if viewModel.isDeleting {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Label("Deleting Files...", systemImage: "trash.fill")
+                                    .font(.system(.subheadline, design: .rounded, weight: .bold))
+                                    .foregroundStyle(.red)
+                                Spacer()
+                                Text("\(Int(viewModel.scanProgress * 100))%")
+                                    .font(.caption2.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
-                        } else {
-                            VStack(spacing: 16) {
-                                ProgressView()
-                                    .controlSize(.large)
-                                
-                                Text(viewModel.statusMessage)
-                                    .font(.system(.headline, design: .rounded))
-                            }
+                            
+                            ProgressView(value: viewModel.scanProgress)
+                                .progressViewStyle(.linear)
+                                .tint(.red)
+                                .frame(width: 300)
+                            
+                            Text(viewModel.statusMessage)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
+                    } else {
+                        ProgressView()
+                            .controlSize(.regular)
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(viewModel.statusMessage)
+                                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                            Text(viewModel.isFullDiskScanEnabled ? "Full Disk Scan in progress..." : "Quick Scan in progress...")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(minWidth: 200, maxWidth: 350, alignment: .leading)
+                        
+                        Divider().frame(height: 24)
+                        
+                        Button(action: { viewModel.stopScan() }) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "stop.fill")
+                                Text("Stop")
+                            }
+                            .font(.system(.subheadline, design: .rounded, weight: .bold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.red.opacity(0.1))
+                            .foregroundStyle(.red)
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .help("Stop the current scan")
                     }
-                    .padding(32)
-                    .background(.ultraThinMaterial)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .stroke(.white.opacity(0.2), lineWidth: 0.5)
-                    )
-                    .shadow(color: .black.opacity(0.15), radius: 20, x: 0, y: 10)
                 }
-                .transition(.opacity.combined(with: .scale(scale: 0.95)))
+                .padding(16)
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(.white.opacity(0.2), lineWidth: 0.5)
+                )
+                .shadow(color: .black.opacity(0.2), radius: 20, x: 0, y: 10)
+                .padding(.bottom, 24)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewModel.isScanning || viewModel.isDeleting)
